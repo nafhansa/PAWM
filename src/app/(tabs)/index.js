@@ -1,123 +1,242 @@
-import { useState } from 'react';
-import { FlatList, Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useCallback, useEffect, useState } from 'react';
+import { FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
-import { COLORS } from '../../theme/colors';
-import { PRODUCTS } from '../../data/products';
+import { Ionicons } from '@expo/vector-icons';
+import { COLORS, FONTS } from '../../theme/colors';
+import { SAMPLE_PRODUCTS } from '../../data/products';
+import * as Api from '../../services/ApiService';
 import { padGrid } from '../../utils/grid';
 import { useColumns } from '../../hooks/useColumns';
+import { useRequest } from '../../hooks/useRequest';
+import { useAuth } from '../../context/AuthContext';
 import HeaderBar from '../../components/HeaderBar';
 import CustomInput from '../../components/CustomInput';
 import Card from '../../components/Card';
+import Kawung from '../../components/Kawung';
+import { EmptyState, ErrorState, Loading } from '../../components/StateView';
 
-const BANNER_IMAGE = 'https://picsum.photos/seed/promo/800/300';
+const CATEGORIES = [
+  { key: null, label: 'Semua' },
+  { key: 'kopi', label: 'Kopi' },
+  { key: 'non-kopi', label: 'Non-kopi' },
+  { key: 'makanan', label: 'Makanan' },
+  { key: 'camilan', label: 'Camilan' },
+  { key: 'manis', label: 'Manis' },
+];
 const SORTS = [
   { key: 'asc', label: 'Termurah' },
   { key: 'desc', label: 'Termahal' },
 ];
 
-// Banner promo: teks diletakkan di atas gambar dengan position: absolute.
-function PromoBanner() {
+// Versi lokal dari filter server, dipakai saat mode data contoh.
+function filterSample({ search, sort, category }) {
+  const q = search.trim().toLowerCase();
+  const list = SAMPLE_PRODUCTS.filter(
+    (p) => p.title.toLowerCase().includes(q) && (!category || p.category === category)
+  );
+  return sort ? list.sort((a, b) => (sort === 'asc' ? a.price - b.price : b.price - a.price)) : list;
+}
+
+function Chip({ label, active, onPress }) {
+  return (
+    <Pressable onPress={onPress} style={[styles.chip, active && styles.chipActive]}>
+      <Text style={[styles.chipText, active && styles.chipTextActive]}>{label}</Text>
+    </Pressable>
+  );
+}
+
+function TrustBanner() {
   return (
     <View style={styles.banner}>
-      <Image source={{ uri: BANNER_IMAGE }} style={styles.bannerImage} />
-      <View style={styles.bannerOverlay}>
-        <Text style={styles.bannerTitle}>Diskon 50%</Text>
-        <Text style={styles.bannerSub}>Khusus produk pilihan minggu ini</Text>
+      <View style={styles.bannerText}>
+        <Text style={styles.bannerTitle}>Satu akun, satu suara</Text>
+        <Text style={styles.bannerSub}>
+          Tiap akun cuma bisa mengulas satu menu sekali, jadi rating di sini tidak bisa digandakan.
+        </Text>
+      </View>
+      <View style={styles.bannerArt}>
+        <Kawung size={70} color="rgba(241,227,208,0.9)" dot={COLORS.prada} />
       </View>
     </View>
   );
 }
 
 export default function Home() {
-  const [query, setQuery] = useState('');
-  const [sort, setSort] = useState(null); // null | 'asc' | 'desc'
+  const { user } = useAuth();
   const columns = useColumns();
+  const [search, setSearch] = useState('');
+  const [query, setQuery] = useState(''); // search yang sudah "tenang" 400 ms
+  const [sort, setSort] = useState(null);
+  const [category, setCategory] = useState(null);
+  const [sampleMode, setSampleMode] = useState(false);
 
-  const filtered = PRODUCTS.filter((p) =>
-    p.title.toLowerCase().includes(query.trim().toLowerCase())
+  useEffect(() => {
+    const t = setTimeout(() => setQuery(search), 400);
+    return () => clearTimeout(t);
+  }, [search]);
+
+  const fetcher = useCallback(
+    () => Api.getProducts({ search: query, sort, category }),
+    [query, sort, category]
   );
-  // sort() mengubah array asalnya, jadi urutkan salinan hasil filter.
-  const data = sort
-    ? [...filtered].sort((a, b) => (sort === 'asc' ? a.price - b.price : b.price - a.price))
-    : filtered;
+  const req = useRequest(fetcher, !sampleMode);
+  const error = req.error;
+
+  // Mode data contoh tidak memanggil server; hasilnya dihitung langsung dari filter.
+  const shown = sampleMode ? filterSample({ search: query, sort, category }) : req.data || [];
+  const shownStatus = sampleMode ? 'ready' : req.status;
+
+  const retry = () => {
+    setSampleMode(false);
+    req.reload();
+  };
 
   const header = (
     <View>
-      <PromoBanner />
-      <View style={styles.chips}>
-        {SORTS.map((s) => {
-          const active = sort === s.key;
-          return (
-            <Pressable
-              key={s.key}
-              onPress={() => setSort(active ? null : s.key)}
-              style={[styles.chip, active && styles.chipActive]}>
-              <Text style={[styles.chipText, active && styles.chipTextActive]}>{s.label}</Text>
-            </Pressable>
-          );
-        })}
-      </View>
+      <TrustBanner />
+      {sampleMode ? (
+        <Pressable style={styles.sampleNote} onPress={retry}>
+          <Ionicons name="information-circle-outline" size={16} color={COLORS.accent} />
+          <Text style={styles.sampleText}>
+            Mode data contoh: server belum terhubung. Ketuk untuk mencoba lagi.
+          </Text>
+        </Pressable>
+      ) : null}
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
+        {CATEGORIES.map((c) => (
+          <Chip
+            key={c.label}
+            label={c.label}
+            active={category === c.key}
+            onPress={() => setCategory(c.key)}
+          />
+        ))}
+        <View style={styles.divider} />
+        {SORTS.map((s) => (
+          <Chip
+            key={s.key}
+            label={s.label}
+            active={sort === s.key}
+            onPress={() => setSort(sort === s.key ? null : s.key)}
+          />
+        ))}
+      </ScrollView>
+      <Text style={styles.count}>
+        {`${shown.length} menu`}
+      </Text>
     </View>
   );
 
+  let body;
+  if (shownStatus === 'loading') body = <Loading text="Mengambil katalog..." />;
+  else if (shownStatus === 'error')
+    body = (
+      <ErrorState
+        message={error?.message}
+        onRetry={retry}
+        secondary={
+          error?.status === 0
+            ? { title: 'Pakai data contoh dulu', onPress: () => setSampleMode(true) }
+            : undefined
+        }
+      />
+    );
+
   return (
     <View style={styles.container}>
-      <HeaderBar title="Veriqu" subtitle={`${data.length} produk`} />
+      <HeaderBar
+        title="Veriqu"
+        subtitle={user ? `Sugeng rawuh, ${user.name}` : 'Sugeng rawuh'}
+        right={
+          <Pressable
+            style={styles.avatar}
+            onPress={() => router.push(user ? '/profile' : '/login')}
+            hitSlop={8}>
+            {user ? (
+              <Text style={styles.avatarText}>{user.name.slice(0, 1).toUpperCase()}</Text>
+            ) : (
+              <Ionicons name="person-outline" size={18} color={COLORS.white} />
+            )}
+          </Pressable>
+        }
+      />
       <View style={styles.search}>
         <CustomInput
           icon="search"
-          placeholder="Cari produk..."
-          value={query}
-          onChangeText={setQuery}
+          placeholder="Cari kopi susu, cireng, surabi..."
+          value={search}
+          onChangeText={setSearch}
+          returnKeyType="search"
         />
       </View>
-      <FlatList
-        key={columns} // jumlah kolom berubah -> FlatList wajib dibuat ulang
-        data={padGrid(data, columns)}
-        keyExtractor={(item) => String(item.id)}
-        numColumns={columns}
-        contentContainerStyle={styles.list}
-        ListHeaderComponent={header}
-        ListEmptyComponent={<Text style={styles.empty}>Produk tidak ditemukan</Text>}
-        renderItem={({ item }) =>
-          item.spacer ? (
-            <View style={styles.spacer} />
-          ) : (
-            <Card
-              title={item.title}
-              price={item.price}
-              image={item.image}
-              discount={item.discount}
-              rating={item.rating}
-              onPress={() => router.push(`/product/${item.id}`)}
+      {body ? (
+        <ScrollView>{body}</ScrollView>
+      ) : (
+        <FlatList
+          key={columns} // jumlah kolom berubah -> FlatList wajib dibuat ulang
+          data={padGrid(shown, columns)}
+          keyExtractor={(item) => String(item.id)}
+          numColumns={columns}
+          contentContainerStyle={styles.list}
+          ListHeaderComponent={header}
+          refreshControl={
+            <RefreshControl
+              refreshing={req.refreshing}
+              onRefresh={sampleMode ? undefined : req.refresh}
+              tintColor={COLORS.primary}
             />
-          )
-        }
-      />
+          }
+          ListEmptyComponent={
+            <EmptyState
+              icon="search-outline"
+              title="Tidak ketemu"
+              text={`Belum ada menu yang cocok dengan "${query}".`}
+            />
+          }
+          renderItem={({ item }) =>
+            item.spacer ? (
+              <View style={styles.spacer} />
+            ) : (
+              <Card product={item} onPress={() => router.push(`/product/${item.id}`)} />
+            )
+          }
+        />
+      )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: COLORS.background },
-  search: { paddingHorizontal: 12, paddingTop: 12 },
-  list: { paddingHorizontal: 6, paddingBottom: 24 },
-  empty: { textAlign: 'center', marginTop: 40, color: COLORS.muted },
+  search: { paddingHorizontal: 12, paddingTop: 14, marginBottom: -6 },
+  list: { paddingHorizontal: 6, paddingBottom: 28 },
   spacer: { flex: 1, margin: 6 },
-  banner: { height: 140, margin: 6, borderRadius: 12, overflow: 'hidden' },
-  bannerImage: { width: '100%', height: '100%', backgroundColor: COLORS.placeholder },
-  bannerOverlay: {
-    position: 'absolute', left: 0, right: 0, bottom: 0,
-    padding: 12, backgroundColor: COLORS.overlay,
+  avatar: {
+    width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center',
+    borderWidth: 1.5, borderColor: COLORS.prada,
   },
-  bannerTitle: { color: COLORS.white, fontSize: 22, fontWeight: 'bold' },
-  bannerSub: { color: COLORS.headerSub, fontSize: 13, marginTop: 2 },
-  chips: { flexDirection: 'row', paddingHorizontal: 6, paddingBottom: 6 },
+  avatarText: { color: COLORS.white, fontWeight: '700' },
+  banner: {
+    margin: 6, borderRadius: 18, backgroundColor: COLORS.primary, overflow: 'hidden',
+    flexDirection: 'row', alignItems: 'center', minHeight: 116,
+  },
+  bannerText: { flex: 1, padding: 16 },
+  bannerTitle: { ...FONTS.display, color: COLORS.white, fontSize: 19 },
+  bannerSub: { color: COLORS.headerSub, fontSize: 13, marginTop: 6, lineHeight: 19 },
+  bannerArt: { width: 96, alignItems: 'center', justifyContent: 'center', opacity: 0.95 },
+  sampleNote: {
+    flexDirection: 'row', alignItems: 'center', gap: 6, marginHorizontal: 6, marginTop: 4,
+    padding: 10, borderRadius: 12, backgroundColor: COLORS.accentSoft,
+  },
+  sampleText: { flex: 1, fontSize: 12, color: COLORS.accent },
+  chips: { paddingHorizontal: 6, paddingTop: 10, alignItems: 'center' },
   chip: {
     paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20,
     backgroundColor: COLORS.chip, marginRight: 8,
   },
-  chipActive: { backgroundColor: COLORS.primary },
-  chipText: { color: COLORS.text, fontWeight: '600' },
+  chipActive: { backgroundColor: COLORS.accent },
+  chipText: { color: COLORS.text, fontWeight: '600', fontSize: 13 },
   chipTextActive: { color: COLORS.white },
+  divider: { width: 1, height: 20, backgroundColor: COLORS.border, marginRight: 8 },
+  count: { marginHorizontal: 8, marginTop: 10, marginBottom: 2, color: COLORS.muted, fontSize: 12 },
 });

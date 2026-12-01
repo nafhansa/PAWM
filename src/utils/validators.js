@@ -1,15 +1,30 @@
-// Validasi form Profil. Mengembalikan objek pesan error; kosong berarti valid.
-export function validateProfile({ nama, email, hp, password, konfirmasi }) {
+// Validasi form. Setiap fungsi mengembalikan objek pesan error; kosong berarti valid.
+const EMAIL = /^\S+@\S+\.\S+$/;
+
+export function validateLogin({ email, password }) {
   const errors = {};
-  if (!nama.trim()) errors.nama = 'Nama wajib diisi';
-  if (!/^\S+@\S+\.\S+$/.test(email)) errors.email = 'Format email tidak valid';
-  if (!/^08\d{8,11}$/.test(hp)) errors.hp = 'No. HP diawali 08, total 10-13 digit';
+  if (!EMAIL.test(email.trim())) errors.email = 'Format email tidak valid';
+  if (!password) errors.password = 'Password wajib diisi';
+  return errors;
+}
+
+export function validateRegister({ nama, email, password, konfirmasi }) {
+  const errors = {};
+  if (nama.trim().length < 2) errors.nama = 'Nama minimal 2 huruf';
+  if (!EMAIL.test(email.trim())) errors.email = 'Format email tidak valid';
   if (password.length < 8) errors.password = 'Password minimal 8 karakter';
   if (konfirmasi !== password) errors.konfirmasi = 'Konfirmasi password tidak sama';
   return errors;
 }
 
-// True bila masih ada field yang kosong.
+export function validateReview({ rating, comment }) {
+  const errors = {};
+  if (!(rating >= 1 && rating <= 5)) errors.rating = 'Pilih 1 sampai 5 bintang';
+  if (comment.trim().length > 500) errors.comment = 'Komentar maksimal 500 karakter';
+  return errors;
+}
+
+// True bila masih ada field teks yang kosong.
 export function hasEmptyField(values) {
-  return Object.values(values).some((v) => v.trim() === '');
+  return Object.values(values).some((v) => typeof v === 'string' && v.trim() === '');
 }

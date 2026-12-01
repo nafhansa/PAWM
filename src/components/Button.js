@@ -1,36 +1,43 @@
-import { Pressable, Text, StyleSheet } from 'react-native';
+import { ActivityIndicator, Pressable, Text, StyleSheet } from 'react-native';
 import { COLORS } from '../theme/colors';
 
-// variant: 'primary' (latar biru), 'outline' (garis tepi), atau 'danger' (latar merah)
+// variant: 'primary' (nila), 'outline' (garis tepi), 'danger' (merah bata), atau 'ghost' (teks saja)
+// loading: tombol dikunci dan menampilkan putaran selama permintaan ke server berjalan
 export default function Button({
-  title, onPress, variant = 'primary', disabled = false,
+  title, onPress, variant = 'primary', disabled = false, loading = false,
 }) {
   const outline = variant === 'outline';
+  const ghost = variant === 'ghost';
   const danger = variant === 'danger';
+  const locked = disabled || loading;
+  const textColor = outline || ghost ? COLORS.primary : COLORS.white;
   return (
     <Pressable
       onPress={onPress}
-      disabled={disabled}
+      disabled={locked}
       style={({ pressed }) => [
         styles.base,
-        outline ? styles.outline : danger ? styles.danger : styles.primary,
-        (pressed || disabled) && styles.dim,
+        outline ? styles.outline : ghost ? styles.ghost : danger ? styles.danger : styles.primary,
+        pressed && styles.pressed,
+        locked && styles.dim,
       ]}>
-      <Text style={[styles.text, outline && styles.textOutline]}>
-        {title}
-      </Text>
+      {loading ? (
+        <ActivityIndicator color={textColor} />
+      ) : (
+        <Text style={[styles.text, { color: textColor }]}>{title}</Text>
+      )}
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  base: { paddingVertical: 14, paddingHorizontal: 20,
-    borderRadius: 10, alignItems: 'center' },
+  base: { minHeight: 50, paddingHorizontal: 20, borderRadius: 14,
+    alignItems: 'center', justifyContent: 'center' },
   primary: { backgroundColor: COLORS.primary },
-  outline: { borderWidth: 1.5, borderColor: COLORS.primary,
-    backgroundColor: COLORS.card },
+  outline: { borderWidth: 1.5, borderColor: COLORS.primary, backgroundColor: COLORS.card },
+  ghost: { backgroundColor: 'transparent' },
   danger: { backgroundColor: COLORS.danger },
+  pressed: { transform: [{ scale: 0.98 }] },
   dim: { opacity: 0.5 },
-  text: { color: COLORS.white, fontSize: 16, fontWeight: 'bold' },
-  textOutline: { color: COLORS.primary },
+  text: { fontSize: 16, fontWeight: '700', letterSpacing: 0.2 },
 });

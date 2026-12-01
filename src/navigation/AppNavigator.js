@@ -2,26 +2,29 @@ import { Stack, Tabs } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
 import { COLORS } from '../theme/colors';
+import { AuthProvider } from '../context/AuthContext';
 import { FavoritesProvider, useFavorites } from '../context/FavoritesContext';
 
 // Struktur navigasi Veriqu (Expo Router):
 //   RootNavigator (Stack)
-//   |- (tabs) -> TabsNavigator: Beranda | Favorit | Keranjang | Profil
-//   |- product/[id] -> Detail produk
+//   |- (tabs) -> TabsNavigator: Menu | Kafe | Favorit | Profil
+//   |- product/[id] -> Detail menu, resep, dan ulasan
+//   |- cafe/[id] -> Detail kafe (data OpenStreetMap)
+//   |- login, register -> Masuk dan Daftar (dibuka sebagai modal)
 //   |- about -> Tentang (dibuka dari Profil)
 // File src/app/_layout.js dan src/app/(tabs)/_layout.js hanya meneruskan
 // dua komponen ini supaya seluruh navigasi ada di satu berkas.
 
 function tabIcon(name) {
-  function TabIcon({ color, size }) {
-    return <Ionicons name={name} size={size} color={color} />;
+  function TabIcon({ color, size, focused }) {
+    return <Ionicons name={focused ? name : `${name}-outline`} size={size} color={color} />;
   }
   return TabIcon;
 }
 const ICONS = {
   home: tabIcon('home'),
   heart: tabIcon('heart'),
-  cart: tabIcon('cart'),
+  cafe: tabIcon('location'),
   person: tabIcon('person'),
 };
 
@@ -34,8 +37,12 @@ export function TabsNavigator() {
         headerShown: false,
         tabBarActiveTintColor: COLORS.primary,
         tabBarInactiveTintColor: COLORS.muted,
+        tabBarStyle: { backgroundColor: COLORS.card, borderTopColor: COLORS.border },
+        tabBarLabelStyle: { fontWeight: '600' },
+        tabBarBadgeStyle: { backgroundColor: COLORS.accent, color: COLORS.white },
       }}>
-      <Tabs.Screen name="index" options={{ title: 'Beranda', tabBarIcon: ICONS.home }} />
+      <Tabs.Screen name="index" options={{ title: 'Menu', tabBarIcon: ICONS.home }} />
+      <Tabs.Screen name="cafes" options={{ title: 'Kafe', tabBarIcon: ICONS.cafe }} />
       <Tabs.Screen
         name="favorites"
         options={{
@@ -44,26 +51,31 @@ export function TabsNavigator() {
           tabBarBadge: favorites.length || undefined, // angka di ikon tab
         }}
       />
-      <Tabs.Screen name="cart" options={{ title: 'Keranjang', tabBarIcon: ICONS.cart }} />
       <Tabs.Screen name="profile" options={{ title: 'Profil', tabBarIcon: ICONS.person }} />
     </Tabs>
   );
 }
 
 // Header bawaan dimatikan karena tiap halaman memakai HeaderBar sendiri.
+// AuthProvider di luar FavoritesProvider, karena favorit butuh token login.
 export function RootNavigator() {
   return (
-    <FavoritesProvider>
-      <Stack
-        screenOptions={{
-          headerShown: false,
-          contentStyle: { backgroundColor: COLORS.background },
-        }}>
-        <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="product/[id]" />
-        <Stack.Screen name="about" />
-      </Stack>
-      <StatusBar style="light" />
-    </FavoritesProvider>
+    <AuthProvider>
+      <FavoritesProvider>
+        <Stack
+          screenOptions={{
+            headerShown: false,
+            contentStyle: { backgroundColor: COLORS.background },
+          }}>
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="product/[id]" />
+          <Stack.Screen name="cafe/[id]" />
+          <Stack.Screen name="login" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="register" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="about" />
+        </Stack>
+        <StatusBar style="light" />
+      </FavoritesProvider>
+    </AuthProvider>
   );
 }
