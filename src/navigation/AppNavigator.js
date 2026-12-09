@@ -7,7 +7,7 @@ import { FavoritesProvider, useFavorites } from '../context/FavoritesContext';
 
 // Struktur navigasi Veriqu (Expo Router):
 //   RootNavigator (Stack)
-//   |- (tabs) -> TabsNavigator: Menu | Kafe | Favorit | Profil
+//   |- (tabs) -> TabsNavigator: Menu | Kafe | Rekomendasi | Favorit | Profil
 //   |- product/[id] -> Detail menu, resep, dan ulasan
 //   |- cafe/[id] -> Detail kafe (data OpenStreetMap)
 //   |- login, register -> Masuk dan Daftar (dibuka sebagai modal)
@@ -25,6 +25,7 @@ const ICONS = {
   home: tabIcon('home'),
   heart: tabIcon('heart'),
   cafe: tabIcon('location'),
+  rekomendasi: tabIcon('compass'),
   person: tabIcon('person'),
 };
 
@@ -43,6 +44,7 @@ export function TabsNavigator() {
       }}>
       <Tabs.Screen name="index" options={{ title: 'Menu', tabBarIcon: ICONS.home }} />
       <Tabs.Screen name="cafes" options={{ title: 'Kafe', tabBarIcon: ICONS.cafe }} />
+      <Tabs.Screen name="rekomendasi" options={{ title: 'Cocok', tabBarIcon: ICONS.rekomendasi }} />
       <Tabs.Screen
         name="favorites"
         options={{

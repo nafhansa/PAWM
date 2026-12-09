@@ -24,6 +24,15 @@ export function validateReview({ rating, comment }) {
   return errors;
 }
 
+// Preferensi rekomendasi: jam boleh kosong, kalau diisi harus berformat JJ:MM (00:00 sampai 23:59).
+export function validateRekomendasi({ bukaSampai }) {
+  const errors = {};
+  if (bukaSampai.trim() && !/^([01]?\d|2[0-3]):[0-5]\d$/.test(bukaSampai.trim())) {
+    errors.bukaSampai = 'Tulis jam seperti 21:00';
+  }
+  return errors;
+}
+
 // True bila masih ada field teks yang kosong.
 export function hasEmptyField(values) {
   return Object.values(values).some((v) => typeof v === 'string' && v.trim() === '');

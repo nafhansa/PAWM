@@ -198,7 +198,7 @@ export default function ProductDetail() {
         <View style={styles.metaRow}>
           {product.rating ? <Rating value={product.rating} /> : <Text style={styles.muted}>Belum ada nilai</Text>}
           <Text style={styles.stock}>
-            {product.stock > 0 ? `${product.stock} porsi hari ini` : 'Habis hari ini'}
+            {product.stock > 0 ? `Stok: ${product.stock}` : 'Stok habis'}
           </Text>
         </View>
         <Text style={styles.price}>{rupiah(product.price)}</Text>

@@ -75,8 +75,12 @@ export default function Home() {
     return () => clearTimeout(t);
   }, [search]);
 
+  // Minimal 3 huruf baru dikirim ke server lewat searchProducts; kurang dari itu menampilkan daftar biasa.
   const fetcher = useCallback(
-    () => Api.getProducts({ search: query, sort, category }),
+    () =>
+      query.trim().length >= 3
+        ? Api.searchProducts(query, { sort, category })
+        : Api.getProducts({ sort, category }),
     [query, sort, category]
   );
   const req = useRequest(fetcher, !sampleMode);

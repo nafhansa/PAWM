@@ -6,6 +6,9 @@
 // supaya perubahan nama field di PocketBase cukup diubah di berkas ini.
 
 const BASE_URL = (process.env.EXPO_PUBLIC_API_URL || 'https://veriqu.stei.fun/api').replace(/\/+$/, '');
+// Layanan rekomendasi (menggabungkan data Veriqu, Avela, dan FlowGanic). Aplikasi tidak memanggil Avela atau
+// FlowGanic langsung dan tidak menyimpan kunci mitra; semuanya lewat layanan ini.
+const INTEGRASI_URL = (process.env.EXPO_PUBLIC_INTEGRASI_URL || '').replace(/\/+$/, '');
 const TIMEOUT_MS = 10000;
 
 export class ApiError extends Error {
@@ -27,11 +30,11 @@ function errorMessage(status, data) {
   return `Server bermasalah (kode ${status})`;
 }
 
-async function request(path, { method = 'GET', body, token } = {}) {
+async function request(path, { method = 'GET', body, token, base = BASE_URL } = {}) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
   try {
-    const res = await fetch(BASE_URL + path, {
+    const res = await fetch(base + path, {
       method,
       signal: controller.signal,
       headers: {
@@ -127,6 +130,11 @@ export async function getProducts({ search = '', sort = null, category = null } 
   return data.items.map(toProduct);
 }
 
+// Pencarian di server: dipanggil saat kata kunci minimal 3 huruf (lihat layar Menu).
+export function searchProducts(query, { sort = null, category = null } = {}) {
+  return getProducts({ search: query, sort, category });
+}
+
 // Dipakai tab Favorit: ambil banyak produk sekaligus berdasarkan id.
 export async function getProductsByIds(ids) {
   if (!ids.length) return [];
@@ -154,6 +162,44 @@ export async function getCafes({ search = '', area = null, page = 1 } = {}) {
 
 export async function getCafe(id) {
   return toCafe(await request(`/cafes/${encodeURIComponent(id)}`));
+}
+
+// ---------- Rekomendasi kafe (layanan integrasi) ----------
+export const REKOMENDASI_AKTIF = INTEGRASI_URL !== '';
+
+function toRekomendasi(h) {
+  return {
+    id: h.cafeId,
+    name: h.nama,
+    address: h.alamat || '',
+    area: h.kecamatan || '',
+    score: h.skor,
+    reasons: h.alasan || [],
+    air: h.penanda?.udara || { status: 'tidak_tersedia' }, // baik | sedang | tidak_sehat | ... | tidak_tersedia
+    wasteArea: h.penanda?.pedulisampah || null,
+  };
+}
+
+// pref: { bukaSampai: 'JJ:MM' | '', outdoor: 'bebas'|'ya'|'tidak', wifi: 'bebas'|'ya', kecamatan: '' }
+export async function getRekomendasi(pref) {
+  if (!INTEGRASI_URL) throw new ApiError('Layanan rekomendasi belum diatur di aplikasi ini.', 0);
+  const data = await request(
+    '/rekomendasi?' +
+      qs({
+        buka_sampai: pref.bukaSampai,
+        outdoor: pref.outdoor,
+        wifi: pref.wifi,
+        kecamatan: pref.kecamatan,
+        limit: 15,
+      }),
+    { base: INTEGRASI_URL }
+  );
+  return {
+    items: data.hasil.map(toRekomendasi),
+    warnings: data.peringatan || [],
+    retrievedAt: data.retrievedAt,
+    sources: data.sumber || {},
+  };
 }
 
 // ---------- Akun ----------

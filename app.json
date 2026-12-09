@@ -9,10 +9,10 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.veriqu.app"
+      "bundleIdentifier": "id.ac.itb.s18224027.veriqu"
     },
     "android": {
-      "package": "com.veriqu.app",
+      "package": "id.ac.itb.s18224027.veriqu",
       "versionCode": 1,
       "adaptiveIcon": {
         "backgroundColor": "#1F3A5F",
@@ -34,7 +34,11 @@
           "backgroundColor": "#1F3A5F",
           "image": "./assets/splash-icon.png",
           "imageWidth": 200,
-          "resizeMode": "contain"
+          "resizeMode": "contain",
+          "dark": {
+            "image": "./assets/splash-icon.png",
+            "backgroundColor": "#0E1A2B"
+          }
         }
       ]
     ]
