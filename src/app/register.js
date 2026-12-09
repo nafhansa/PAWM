@@ -43,7 +43,7 @@ export default function Register() {
       <FormAlert message={serverError} />
       <CustomInput
         label="Nama"
-        icon="person-outline"
+        icon="orang"
         placeholder="Nama panggilan"
         value={values.nama}
         onChangeText={set('nama')}
@@ -51,7 +51,7 @@ export default function Register() {
       />
       <CustomInput
         label="Email"
-        icon="mail-outline"
+        icon="email"
         placeholder="nama@email.com"
         keyboardType="email-address"
         autoCapitalize="none"
@@ -61,7 +61,7 @@ export default function Register() {
       />
       <CustomInput
         label="Password"
-        icon="lock-closed-outline"
+        icon="sandi"
         placeholder="Minimal 8 karakter"
         secureTextEntry
         autoCapitalize="none"
@@ -71,7 +71,7 @@ export default function Register() {
       />
       <CustomInput
         label="Ulangi password"
-        icon="lock-closed-outline"
+        icon="sandi"
         placeholder="Ketik ulang password"
         secureTextEntry
         autoCapitalize="none"
