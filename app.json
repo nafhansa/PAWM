@@ -42,6 +42,17 @@
         }
       ],
       "expo-asset"
-    ]
+    ],
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "5286cd70-6e57-45a1-8c0a-3418faf495ff"
+      }
+    },
+    "owner": "nafhansa"
   }
 }
