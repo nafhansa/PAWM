@@ -22,11 +22,11 @@ function tabIcon(name) {
   return TabIcon;
 }
 const ICONS = {
-  home: tabIcon('home'),
+  home: tabIcon('restaurant'),
   heart: tabIcon('heart'),
-  cafe: tabIcon('location'),
+  cafe: tabIcon('cafe'),
   rekomendasi: tabIcon('compass'),
-  person: tabIcon('person'),
+  person: tabIcon('person-circle'),
 };
 
 export function TabsNavigator() {
@@ -38,9 +38,9 @@ export function TabsNavigator() {
         headerShown: false,
         tabBarActiveTintColor: COLORS.primary,
         tabBarInactiveTintColor: COLORS.muted,
-        tabBarStyle: { backgroundColor: COLORS.card, borderTopColor: COLORS.border },
-        tabBarLabelStyle: { fontWeight: '600' },
-        tabBarBadgeStyle: { backgroundColor: COLORS.accent, color: COLORS.white },
+        tabBarStyle: { backgroundColor: COLORS.card, borderTopColor: COLORS.border, height: 62, paddingTop: 6 },
+        tabBarLabelStyle: { fontWeight: '600', fontSize: 11 },
+        tabBarBadgeStyle: { backgroundColor: COLORS.prada, color: COLORS.text, fontWeight: '700' },
       }}>
       <Tabs.Screen name="index" options={{ title: 'Menu', tabBarIcon: ICONS.home }} />
       <Tabs.Screen name="cafes" options={{ title: 'Kafe', tabBarIcon: ICONS.cafe }} />
