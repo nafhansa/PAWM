@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import Icon from '../../components/Icon';
+import Gradient from '../../components/Gradient';
 import { COLORS, FONTS } from '../../theme/colors';
 import { SAMPLE_PRODUCTS } from '../../data/products';
 import * as Api from '../../services/ApiService';
@@ -47,7 +48,7 @@ function Chip({ label, active, onPress }) {
 
 function TrustBanner() {
   return (
-    <View style={styles.banner}>
+    <Gradient variant="sky" style={styles.banner}>
       <View style={styles.bannerText}>
         <Text style={styles.bannerTitle}>Satu akun, satu suara</Text>
         <Text style={styles.bannerSub}>
@@ -55,9 +56,9 @@ function TrustBanner() {
         </Text>
       </View>
       <View style={styles.bannerArt}>
-        <Kawung size={70} color="rgba(241,227,208,0.9)" dot={COLORS.prada} />
+        <Kawung size={70} color="rgba(255,255,255,0.92)" dot={COLORS.prada} />
       </View>
-    </View>
+    </Gradient>
   );
 }
 
@@ -100,7 +101,7 @@ export default function Home() {
       <TrustBanner />
       {sampleMode ? (
         <Pressable style={styles.sampleNote} onPress={retry}>
-          <Ionicons name="information-circle-outline" size={16} color={COLORS.accent} />
+          <Icon name="info" size='sm' color={COLORS.accent} />
           <Text style={styles.sampleText}>
             Mode data contoh: server belum terhubung. Ketuk untuk mencoba lagi.
           </Text>
@@ -159,14 +160,14 @@ export default function Home() {
             {user ? (
               <Text style={styles.avatarText}>{user.name.slice(0, 1).toUpperCase()}</Text>
             ) : (
-              <Ionicons name="person-outline" size={18} color={COLORS.white} />
+              <Icon name="orang" size='md' color={COLORS.white} />
             )}
           </Pressable>
         }
       />
       <View style={styles.search}>
         <CustomInput
-          icon="search"
+          icon="cari"
           placeholder="Cari kopi susu, cireng, surabi..."
           value={search}
           onChangeText={setSearch}
@@ -192,7 +193,7 @@ export default function Home() {
           }
           ListEmptyComponent={
             <EmptyState
-              icon="search-outline"
+              icon="cari"
               title="Tidak ketemu"
               text={`Belum ada menu yang cocok dengan "${query}".`}
             />
@@ -221,12 +222,12 @@ const styles = StyleSheet.create({
   },
   avatarText: { color: COLORS.white, fontWeight: '700' },
   banner: {
-    margin: 6, borderRadius: 18, backgroundColor: COLORS.primary, overflow: 'hidden',
+    margin: 6, borderRadius: 18, overflow: 'hidden',
     flexDirection: 'row', alignItems: 'center', minHeight: 116,
   },
   bannerText: { flex: 1, padding: 16 },
   bannerTitle: { ...FONTS.display, color: COLORS.white, fontSize: 19 },
-  bannerSub: { color: COLORS.headerSub, fontSize: 13, marginTop: 6, lineHeight: 19 },
+  bannerSub: { color: '#EAF4FC', fontSize: 13, marginTop: 6, lineHeight: 19 },
   bannerArt: { width: 96, alignItems: 'center', justifyContent: 'center', opacity: 0.95 },
   sampleNote: {
     flexDirection: 'row', alignItems: 'center', gap: 6, marginHorizontal: 6, marginTop: 4,
@@ -236,9 +237,9 @@ const styles = StyleSheet.create({
   chips: { paddingHorizontal: 6, paddingTop: 10, alignItems: 'center' },
   chip: {
     paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20,
-    backgroundColor: COLORS.chip, marginRight: 8,
+    backgroundColor: COLORS.card, marginRight: 8, borderWidth: 1, borderColor: COLORS.border,
   },
-  chipActive: { backgroundColor: COLORS.accent },
+  chipActive: { backgroundColor: COLORS.primary, borderColor: COLORS.primary },
   chipText: { color: COLORS.text, fontWeight: '600', fontSize: 13 },
   chipTextActive: { color: COLORS.white },
   divider: { width: 1, height: 20, backgroundColor: COLORS.border, marginRight: 8 },
