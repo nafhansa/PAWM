@@ -7,15 +7,23 @@ import { useRequest } from '../../hooks/useRequest';
 import HeaderBar from '../../components/HeaderBar';
 import CustomInput from '../../components/CustomInput';
 import CafeRow from '../../components/CafeRow';
+import Icon from '../../components/Icon';
 import { EmptyState, ErrorState, Loading } from '../../components/StateView';
 
 // Kecamatan dengan kafe terbanyak di data OpenStreetMap Kota Bandung.
+// Filter fasilitas ditaruh di depan karena itu yang paling dicari orang yang mau bekerja.
+const FACILITY_CHIPS = [
+  { key: 'wifi', label: 'WiFi', icon: 'wifi' },
+  { key: 'outdoor', label: 'Area luar', icon: 'luar' },
+];
 const AREAS = [null, 'Coblong', 'Bandung Wetan', 'Sumur Bandung', 'Lengkong', 'Sukajadi', 'Gedebage'];
 
 export default function Cafes() {
   const [search, setSearch] = useState('');
   const [query, setQuery] = useState('');
-  const [area, setArea] = useState(null);
+  const [area, setArea] = useState('Coblong'); // fokus demo: Kecamatan Coblong
+  const [facs, setFacs] = useState([]);
+  const toggleFac = (k) => setFacs((l) => (l.includes(k) ? l.filter((x) => x !== k) : [...l, k]));
   // Halaman ke-2 dan seterusnya, dicatat bersama filter yang memintanya.
   const [more, setMore] = useState({ key: '', items: [], page: 1 });
   const [loadingMore, setLoadingMore] = useState(false);
@@ -25,8 +33,11 @@ export default function Cafes() {
     return () => clearTimeout(t);
   }, [search]);
 
-  const key = `${query}|${area}`;
-  const fetcher = useCallback(() => Api.getCafes({ search: query, area }), [query, area]);
+  const key = `${query}|${area}|${facs.join(',')}`;
+  const fetcher = useCallback(
+    () => Api.getCafes({ search: query, area, facilities: facs }),
+    [query, area, facs]
+  );
   const req = useRequest(fetcher);
   const first = req.data;
   const extra = more.key === key ? more : { items: [], page: 1 };
@@ -37,7 +48,7 @@ export default function Cafes() {
     if (!hasMore || loadingMore) return;
     setLoadingMore(true);
     try {
-      const next = await Api.getCafes({ search: query, area, page: extra.page + 1 });
+      const next = await Api.getCafes({ search: query, area, facilities: facs, page: extra.page + 1 });
       setMore({ key, items: [...extra.items, ...next.items], page: next.page });
     } catch {
       // gagal memuat halaman berikutnya: biarkan, pengguna bisa menggulir lagi
@@ -48,6 +59,16 @@ export default function Cafes() {
 
   const header = (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
+      {FACILITY_CHIPS.map((f) => {
+        const active = facs.includes(f.key);
+        return (
+          <Pressable key={f.key} onPress={() => toggleFac(f.key)} style={[styles.chip, styles.chipIcon, active && styles.chipActive]}>
+            <Icon name={f.icon} size="sm" color={active ? COLORS.white : COLORS.accent} />
+            <Text style={[styles.chipText, active && styles.chipTextActive]}>{f.label}</Text>
+          </Pressable>
+        );
+      })}
+      <View style={styles.divider} />
       {AREAS.map((a) => {
         const active = area === a;
         return (
@@ -68,7 +89,7 @@ export default function Cafes() {
     <View style={styles.container}>
       <HeaderBar title="Kafe di Bandung" subtitle={first ? `${first.totalItems} kafe tercatat` : 'Direktori kafe'} />
       <View style={styles.search}>
-        <CustomInput icon="search" placeholder="Cari nama kafe..." value={search} onChangeText={setSearch} />
+        <CustomInput icon="cari" placeholder="Cari nama kafe..." value={search} onChangeText={setSearch} />
       </View>
       {body || (
         <FlatList
@@ -83,7 +104,7 @@ export default function Cafes() {
           }
           renderItem={({ item }) => <CafeRow cafe={item} onPress={() => router.push(`/cafe/${item.id}`)} />}
           ListEmptyComponent={
-            <EmptyState icon="cafe-outline" title="Kafe tidak ditemukan" text="Coba nama lain atau pilih Semua area." />
+            <EmptyState icon="kafe" title="Kafe tidak ditemukan" text="Coba nama lain atau pilih Semua area." />
           }
           ListFooterComponent={
             <View style={styles.footer}>
@@ -104,9 +125,11 @@ const styles = StyleSheet.create({
   chips: { paddingTop: 10, paddingBottom: 12 },
   chip: {
     paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20,
-    backgroundColor: COLORS.chip, marginRight: 8,
+    backgroundColor: COLORS.card, marginRight: 8, borderWidth: 1, borderColor: COLORS.border,
   },
-  chipActive: { backgroundColor: COLORS.accent },
+  chipIcon: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  chipActive: { backgroundColor: COLORS.primary, borderColor: COLORS.primary },
+  divider: { width: 1, height: 20, backgroundColor: COLORS.border, marginRight: 8, alignSelf: 'center' },
   chipText: { color: COLORS.text, fontWeight: '600', fontSize: 13 },
   chipTextActive: { color: COLORS.white },
   footer: { paddingVertical: 16, alignItems: 'center', gap: 10 },
