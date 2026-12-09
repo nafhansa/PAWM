@@ -11,5 +11,5 @@ export const PHOTO_CREDITS = {
 
 export function photoCredit(url) {
   if (typeof url !== 'string' || !url.includes('/foto/')) return '';
-  return PHOTO_CREDITS[url.split('/').pop()] || '';
+  return PHOTO_CREDITS[url.split('?')[0].split('/').pop()] || '';
 }
