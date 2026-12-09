@@ -102,6 +102,7 @@ function toCafe(r) {
     takeaway: !!r.takeaway,
     halal: !!r.halal,
     osmRef: r.osm_ref,
+    image: r.thumbnail || '',
   };
 }
 
@@ -150,10 +151,14 @@ export async function getProduct(id) {
 
 // ---------- Direktori kafe Bandung (data OpenStreetMap) ----------
 // Mengembalikan satu halaman: { items, page, totalPages, totalItems }
-export async function getCafes({ search = '', area = null, page = 1 } = {}) {
+// facilities: daftar kunci fasilitas yang wajib ada, misalnya ['wifi', 'outdoor'].
+const FACILITY_FIELDS = { wifi: 'wifi', outdoor: 'outdoor_seating', takeaway: 'takeaway' };
+
+export async function getCafes({ search = '', area = null, page = 1, facilities = [] } = {}) {
   const filters = [];
   if (search.trim()) filters.push(`name~${quote(search.trim())}`);
   if (area) filters.push(`area=${quote(area)}`);
+  facilities.forEach((f) => FACILITY_FIELDS[f] && filters.push(`${FACILITY_FIELDS[f]}=true`));
   const data = await request(
     '/cafes?' + qs({ page, perPage: 30, sort: 'name', filter: filters.join(' && ') })
   );
