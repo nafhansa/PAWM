@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import Icon from '../../components/Icon';
 import { COLORS, FONTS } from '../../theme/colors';
 import * as Api from '../../services/ApiService';
 import { validateRekomendasi } from '../../utils/validators';
@@ -48,7 +48,7 @@ function Pilihan({ opsi, nilai, onPilih }) {
 function Pill({ ikon, teks, warna }) {
   return (
     <View style={[styles.pill, { borderColor: warna }]}>
-      <Ionicons name={ikon} size={12} color={warna} />
+      <Icon name={ikon} size='xs' color={warna} />
       <Text style={[styles.pillText, { color: warna }]}>{teks}</Text>
     </View>
   );
@@ -113,7 +113,7 @@ export default function Rekomendasi() {
   } else if (pref === null) {
     hasil = (
       <EmptyState
-        icon="compass-outline"
+        icon="kompas"
         title="Atur preferensi dulu"
         text="Pilih jam, tempat, dan WiFi yang kamu butuhkan, lalu tekan Cari rekomendasi."
       />
@@ -125,7 +125,7 @@ export default function Rekomendasi() {
       <View>
         {req.data.warnings.length ? (
           <View style={styles.warn}>
-            <Ionicons name="warning-outline" size={18} color={COLORS.accent} />
+            <Icon name="peringatan" size='md' color={COLORS.accent} />
             <View style={styles.warnBody}>
               {req.data.warnings.map((w) => (
                 <Text key={w} style={styles.warnText}>{w}</Text>
@@ -141,7 +141,7 @@ export default function Rekomendasi() {
             ))}
           </>
         ) : (
-          <EmptyState icon="cafe-outline" title="Belum ada yang cocok" text="Longgarkan satu preferensi, misalnya jam buka atau kecamatan." />
+          <EmptyState icon="kafe" title="Belum ada yang cocok" text="Longgarkan satu preferensi, misalnya jam buka atau kecamatan." />
         )}
       </View>
     );
@@ -153,7 +153,7 @@ export default function Rekomendasi() {
       <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
         <Text style={styles.label}>Buka sampai</Text>
         <CustomInput
-          icon="time-outline"
+          icon="jam"
           placeholder="Contoh 21:00 (boleh dikosongkan)"
           keyboardType="numbers-and-punctuation"
           value={form.bukaSampai}
