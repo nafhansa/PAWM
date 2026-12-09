@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import Icon from '../../components/Icon';
 import { COLORS, FONTS } from '../../theme/colors';
 import { SAMPLE_PRODUCTS } from '../../data/products';
 import * as Api from '../../services/ApiService';
@@ -22,13 +22,42 @@ function StarPicker({ value, onChange }) {
     <View style={styles.starRow}>
       {[1, 2, 3, 4, 5].map((n) => (
         <Pressable key={n} onPress={() => onChange(n)} hitSlop={6}>
-          <Ionicons
-            name={n <= value ? 'star' : 'star-outline'}
+          <Icon
+            name={n <= value ? 'bintang' : 'bintangKosong'}
             size={28}
-            color={n <= value ? COLORS.prada : COLORS.border}
+            color={n <= value ? COLORS.star : COLORS.muted}
           />
         </Pressable>
       ))}
+    </View>
+  );
+}
+
+// Sebaran bintang seperti di toko daring: pembaca langsung melihat apakah
+// nilai rata-rata ditopang banyak ulasan atau hanya satu dua.
+function RatingBreakdown({ reviews }) {
+  if (!reviews.length) return null;
+  const counts = [5, 4, 3, 2, 1].map((n) => reviews.filter((r) => Math.round(r.rating) === n).length);
+  const max = Math.max(...counts, 1);
+  const avg = reviews.reduce((a, r) => a + Number(r.rating || 0), 0) / reviews.length;
+  return (
+    <View style={styles.breakdown}>
+      <View style={styles.avgBox}>
+        <Text style={styles.avgNum}>{avg.toFixed(1)}</Text>
+        <Rating value={avg} compact />
+        <Text style={styles.avgCount}>{reviews.length} ulasan</Text>
+      </View>
+      <View style={styles.bars}>
+        {counts.map((c, i) => (
+          <View key={i} style={styles.barRow}>
+            <Text style={styles.barLabel}>{5 - i}</Text>
+            <View style={styles.barTrack}>
+              <View style={[styles.barFill, { width: `${(c / max) * 100}%` }]} />
+            </View>
+            <Text style={styles.barCount}>{c}</Text>
+          </View>
+        ))}
+      </View>
     </View>
   );
 }
@@ -115,6 +144,7 @@ function Reviews({ productId }) {
   return (
     <View style={styles.reviewBox}>
       <Text style={styles.sectionTitle}>Ulasan ({reviews.length})</Text>
+      {status === 'ready' ? <RatingBreakdown reviews={reviews} /> : null}
       {status === 'loading' ? <Loading text="Memuat ulasan..." /> : null}
       {status === 'error' ? <ErrorState message={error} onRetry={retry} /> : null}
       {status === 'ready' && !mine ? (
@@ -225,6 +255,19 @@ export default function ProductDetail() {
 }
 
 const styles = StyleSheet.create({
+  breakdown: {
+    flexDirection: 'row', gap: 16, alignItems: 'center', marginVertical: 10, padding: 14,
+    backgroundColor: COLORS.card, borderRadius: 16, borderWidth: 1, borderColor: COLORS.border,
+  },
+  avgBox: { alignItems: 'center', width: 84 },
+  avgNum: { ...FONTS.display, fontSize: 32, color: COLORS.primary },
+  avgCount: { marginTop: 2, fontSize: 12, color: COLORS.muted },
+  bars: { flex: 1, gap: 4 },
+  barRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  barLabel: { width: 10, fontSize: 12, color: COLORS.muted, textAlign: 'right' },
+  barTrack: { flex: 1, height: 6, borderRadius: 3, backgroundColor: COLORS.placeholder, overflow: 'hidden' },
+  barFill: { height: 6, borderRadius: 3, backgroundColor: COLORS.star },
+  barCount: { width: 22, fontSize: 12, color: COLORS.muted, textAlign: 'right' },
   container: { flex: 1, backgroundColor: COLORS.background },
   detail: { padding: 16, paddingBottom: 40 },
   recipe: {
