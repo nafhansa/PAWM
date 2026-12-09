@@ -1,10 +1,11 @@
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Ionicons } from '@expo/vector-icons';
+import Icon from './Icon';
 import { router } from 'expo-router';
 import { COLORS, FONTS } from '../theme/colors';
 import Kawung from './Kawung';
 import Tumpal from './Tumpal';
+import Gradient from './Gradient';
 
 // Kerangka bersama layar Masuk dan Daftar: pita nila bermotif kawung di atas, form di bawah.
 export default function AuthShell({ title, caption, children }) {
@@ -14,18 +15,18 @@ export default function AuthShell({ title, caption, children }) {
       style={styles.flex}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
-        <View style={[styles.band, { paddingTop: insets.top + 12 }]}>
+        <Gradient variant="header" style={[styles.band, { paddingTop: insets.top + 12 }]}>
           <Pressable
             onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
             hitSlop={10}
             style={[styles.close, { top: insets.top + 8 }]}>
-            <Ionicons name="close" size={22} color={COLORS.white} />
+            <Icon name="tutup" size='lg' color={COLORS.white} />
           </Pressable>
-          <Kawung size={58} color={COLORS.accentSoft} dot={COLORS.prada} />
+          <Kawung size={58} color={COLORS.white} dot={COLORS.prada} />
           <Text style={styles.brand}>Veriqu</Text>
           <Text style={styles.tagline}>Cek ulasan asli sebelum beli.</Text>
-        </View>
-        <Tumpal color={COLORS.background} background={COLORS.primaryDeep} />
+        </Gradient>
+        <Tumpal color={COLORS.background} background={COLORS.primary} />
         <View style={styles.body}>
           <Text style={styles.title}>{title}</Text>
           {caption ? <Text style={styles.caption}>{caption}</Text> : null}
@@ -41,7 +42,7 @@ export function FormAlert({ message }) {
   if (!message) return null;
   return (
     <View style={styles.alert}>
-      <Ionicons name="alert-circle" size={18} color={COLORS.danger} />
+      <Icon name="peringatan" size='md' color={COLORS.danger} />
       <Text style={styles.alertText}>{message}</Text>
     </View>
   );
@@ -50,7 +51,7 @@ export function FormAlert({ message }) {
 const styles = StyleSheet.create({
   flex: { flex: 1, backgroundColor: COLORS.background },
   scroll: { flexGrow: 1 },
-  band: { backgroundColor: COLORS.primaryDeep, alignItems: 'center', paddingBottom: 26 },
+  band: { alignItems: 'center', paddingBottom: 26 },
   close: { position: 'absolute', left: 16, padding: 4 },
   brand: { ...FONTS.display, color: COLORS.white, fontSize: 30, marginTop: 14, letterSpacing: 0.5 },
   tagline: { color: COLORS.headerSub, marginTop: 4, fontSize: 14 },
