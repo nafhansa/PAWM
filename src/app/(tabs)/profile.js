@@ -1,6 +1,6 @@
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import Icon from '../../components/Icon';
 import { COLORS, FONTS } from '../../theme/colors';
 import { API_URL } from '../../services/ApiService';
 import { useAuth } from '../../context/AuthContext';
@@ -12,7 +12,7 @@ import Kawung from '../../components/Kawung';
 function Row({ icon, label, value }) {
   return (
     <View style={styles.row}>
-      <Ionicons name={icon} size={18} color={COLORS.accent} />
+      <Icon name={icon} size='md' color={COLORS.accent} />
       <Text style={styles.rowLabel}>{label}</Text>
       <Text style={styles.rowValue} numberOfLines={1}>{value}</Text>
     </View>
@@ -37,7 +37,7 @@ export default function Profile() {
               <Text style={styles.email}>{user.email}</Text>
             </View>
             <View style={styles.list}>
-              <Row icon="heart-outline" label="Favorit" value={`${favorites.length} menu`} />
+              <Row icon="favorit" label="Favorit" value={`${favorites.length} menu`} />
               <Row icon="server-outline" label="Server" value={API_URL.replace(/^https?:\/\//, '')} />
             </View>
             <Button title="Keluar" variant="danger" onPress={signOut} />
