@@ -41,7 +41,7 @@ export default function Login() {
       <FormAlert message={serverError} />
       <CustomInput
         label="Email"
-        icon="mail-outline"
+        icon="email"
         placeholder="nama@email.com"
         keyboardType="email-address"
         autoCapitalize="none"
@@ -52,7 +52,7 @@ export default function Login() {
       />
       <CustomInput
         label="Password"
-        icon="lock-closed-outline"
+        icon="sandi"
         placeholder="Password akunmu"
         secureTextEntry
         autoCapitalize="none"
