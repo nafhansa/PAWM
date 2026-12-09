@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { View, Text, TextInput, Pressable, StyleSheet } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Icon from './Icon';
 import { COLORS } from '../theme/colors';
 
 // secureTextEntry otomatis mendapat tombol mata untuk menampilkan password.
@@ -12,7 +12,7 @@ export default function CustomInput({ label, error, icon, secureTextEntry, ...re
       {label ? <Text style={styles.label}>{label}</Text> : null}
       <View style={[styles.inputRow, focused && styles.inputFocus, error && styles.inputError]}>
         {icon ? (
-          <Ionicons name={icon} size={19} color={COLORS.muted} style={styles.icon} />
+          <Icon name={icon} size='md' color={COLORS.muted} style={styles.icon} />
         ) : null}
         <TextInput
           style={styles.input}
@@ -24,7 +24,7 @@ export default function CustomInput({ label, error, icon, secureTextEntry, ...re
         />
         {secureTextEntry ? (
           <Pressable onPress={() => setHidden((h) => !h)} hitSlop={10}>
-            <Ionicons name={hidden ? 'eye-outline' : 'eye-off-outline'} size={19} color={COLORS.muted} />
+            <Icon name={hidden ? 'mata' : 'mataTutup'} size='md' color={COLORS.muted} />
           </Pressable>
         ) : null}
       </View>
