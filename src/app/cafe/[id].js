@@ -1,7 +1,7 @@
 import { useCallback } from 'react';
 import { Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import Icon from '../../components/Icon';
 import { COLORS, FONTS } from '../../theme/colors';
 import * as Api from '../../services/ApiService';
 import { formatCuisine, formatHours } from '../../utils/hours';
@@ -9,13 +9,16 @@ import { useRequest } from '../../hooks/useRequest';
 import HeaderBar from '../../components/HeaderBar';
 import Button from '../../components/Button';
 import Kawung from '../../components/Kawung';
+import Gradient from '../../components/Gradient';
+import MenuArt from '../../components/MenuArt';
+import { photoCredit } from '../../data/credits';
 import { facilities } from '../../components/CafeRow';
 import { ErrorState, Loading } from '../../components/StateView';
 
 function Info({ icon, children }) {
   return (
     <View style={styles.info}>
-      <Ionicons name={icon} size={18} color={COLORS.accent} />
+      <Icon name={icon} size='md' color={COLORS.accent} />
       <View style={styles.infoBody}>{children}</View>
     </View>
   );
@@ -46,19 +49,31 @@ export default function CafeDetail() {
       <HeaderBar title={cafe.name} subtitle={cafe.area} onBack={() => router.back()} />
       <ScrollView contentContainerStyle={styles.body}>
         <View style={styles.hero}>
-          <View style={styles.heroArt}>
-            <Kawung size={96} color="rgba(241,227,208,0.18)" dot={COLORS.prada} />
-          </View>
+          {cafe.image ? (
+            <View style={StyleSheet.absoluteFill}>
+              <MenuArt image={cafe.image} ratio={0} />
+            </View>
+          ) : (
+            <Gradient variant="sky" style={StyleSheet.absoluteFill}>
+              <View style={styles.heroArt}>
+                <Kawung size={96} color="rgba(255,255,255,0.16)" dot={COLORS.prada} />
+              </View>
+            </Gradient>
+          )}
+          <Gradient variant="scrim" vertical style={styles.scrim} />
           <Text style={styles.heroName}>{cafe.name}</Text>
           <Text style={styles.heroArea}>{cafe.area}, Kota Bandung</Text>
         </View>
+        {photoCredit(cafe.image) ? (
+          <Text style={styles.credit}>Foto: {photoCredit(cafe.image)}</Text>
+        ) : null}
 
         <View style={styles.card}>
-          <Info icon="location-outline">
+          <Info icon="lokasi">
             <Text style={styles.label}>Alamat</Text>
             <Text style={styles.value}>{cafe.address || 'Belum tercatat di OpenStreetMap'}</Text>
           </Info>
-          <Info icon="time-outline">
+          <Info icon="jam">
             <Text style={styles.label}>Jam buka</Text>
             {hours.length ? (
               hours.map((h) => <Text key={h} style={styles.value}>{h}</Text>)
@@ -67,7 +82,7 @@ export default function CafeDetail() {
             )}
           </Info>
           {cafe.cuisine ? (
-            <Info icon="restaurant-outline">
+            <Info icon="makanan">
               <Text style={styles.label}>Sajian</Text>
               <Text style={styles.value}>{formatCuisine(cafe.cuisine)}</Text>
             </Info>
@@ -97,9 +112,11 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: COLORS.background },
   body: { padding: 16, paddingBottom: 40 },
   hero: {
-    backgroundColor: COLORS.primary, borderRadius: 20, padding: 20, minHeight: 130,
+    backgroundColor: COLORS.primary, borderRadius: 20, padding: 20, minHeight: 190,
     justifyContent: 'flex-end', overflow: 'hidden',
   },
+  scrim: { position: 'absolute', left: 0, right: 0, bottom: 0, height: '70%' },
+  credit: { marginTop: 6, fontSize: 11, color: COLORS.muted },
   heroArt: { position: 'absolute', right: -6, top: -6 },
   heroName: { ...FONTS.display, color: COLORS.white, fontSize: 24 },
   heroArea: { color: COLORS.headerSub, marginTop: 4 },
