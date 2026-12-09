@@ -26,7 +26,7 @@ export default function Favorites() {
   if (!user) {
     body = (
       <EmptyState
-        icon="heart-outline"
+        icon="favorit"
         title="Favoritmu tersimpan di akun"
         text="Masuk supaya menu yang kamu simpan ikut pindah ke HP mana pun."
         action={{ title: 'Masuk', onPress: () => router.push('/login') }}
@@ -65,7 +65,7 @@ export default function Favorites() {
           }
           ListEmptyComponent={
             <EmptyState
-              icon="heart-outline"
+              icon="favorit"
               title="Belum ada favorit"
               text="Buka menu lalu ketuk Simpan ke favorit."
             />
