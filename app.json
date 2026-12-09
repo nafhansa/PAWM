@@ -40,7 +40,8 @@
             "backgroundColor": "#0E1A2B"
           }
         }
-      ]
+      ],
+      "expo-asset"
     ]
   }
 }
