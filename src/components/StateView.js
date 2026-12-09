@@ -1,5 +1,5 @@
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Icon from './Icon';
 import { COLORS } from '../theme/colors';
 import Button from './Button';
 
@@ -17,7 +17,7 @@ export function Loading({ text = 'Memuat...' }) {
 export function ErrorState({ message, onRetry, secondary }) {
   return (
     <View style={styles.box}>
-      <Ionicons name="cloud-offline-outline" size={44} color={COLORS.accent} />
+      <Icon name="offline" size='xl' color={COLORS.accent} />
       <Text style={styles.title}>Gagal memuat</Text>
       <Text style={styles.text}>{message}</Text>
       {onRetry ? (
@@ -34,10 +34,10 @@ export function ErrorState({ message, onRetry, secondary }) {
   );
 }
 
-export function EmptyState({ icon = 'leaf-outline', title, text, action }) {
+export function EmptyState({ icon = 'kosong', title, text, action }) {
   return (
     <View style={styles.box}>
-      <Ionicons name={icon} size={44} color={COLORS.prada} />
+      <Icon name={icon} size='xl' color={COLORS.accent} />
       <Text style={styles.title}>{title}</Text>
       {text ? <Text style={styles.text}>{text}</Text> : null}
       {action ? (
