@@ -1,14 +1,13 @@
-import { Image, StyleSheet, Text, View } from 'react-native';
-import { categoryStyle, isIllustration } from '../utils/format';
+import { Image, StyleSheet, View } from 'react-native';
+import { categoryStyle } from '../utils/format';
 import Gradient from './Gradient';
 import Icon from './Icon';
 import Kawung from './Kawung';
 
-// Gambar menu atau kafe. Bila ada foto, tampilkan foto; gambar buatan AI diberi
-// label "Ilustrasi" supaya tidak dikira foto asli. Bila belum ada gambar, tampilkan
-// gradasi warna kategori dengan motif kawung samar dan ikon kategori di tengah.
+// Gambar menu atau kafe. Bila ada foto, tampilkan foto. Bila belum ada gambar,
+// tampilkan gradasi warna kategori dengan motif kawung samar dan ikon kategori di tengah.
 export default function MenuArt({
-  image, category, rounded = 0, iconSize = 44, ratio = 1, label = true,
+  image, category, rounded = 0, iconSize = 44, ratio = 1,
 }) {
   // ratio 0 atau kosong: gambar mengisi tinggi wadahnya (dipakai di hero).
   const box = ratio ? { aspectRatio: ratio } : { height: '100%' };
@@ -16,12 +15,6 @@ export default function MenuArt({
     return (
       <View style={[styles.fill, box, { borderRadius: rounded }]}>
         <Image source={{ uri: image }} style={StyleSheet.absoluteFill} resizeMode="cover" />
-        {label && isIllustration(image) ? (
-          <View style={styles.tag}>
-            <Icon name="ilustrasi" size="xs" color="#FFFFFF" />
-            <Text style={styles.tagText}>Ilustrasi</Text>
-          </View>
-        ) : null}
       </View>
     );
   }
@@ -52,11 +45,4 @@ const styles = StyleSheet.create({
     padding: 14, borderRadius: 999, borderWidth: 1.5,
     borderColor: 'rgba(255,255,255,0.45)',
   },
-  tag: {
-    position: 'absolute', right: 8, bottom: 8,
-    flexDirection: 'row', alignItems: 'center', gap: 4,
-    backgroundColor: 'rgba(20,33,61,0.62)', borderRadius: 10,
-    paddingHorizontal: 7, paddingVertical: 3,
-  },
-  tagText: { color: '#FFFFFF', fontSize: 11, fontWeight: '600' },
 });
