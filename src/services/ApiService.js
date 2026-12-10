@@ -8,7 +8,10 @@
 const BASE_URL = (process.env.EXPO_PUBLIC_API_URL || 'https://veriqu.stei.fun/api').replace(/\/+$/, '');
 // Layanan rekomendasi (menggabungkan data Veriqu, Avela, dan FlowGanic). Aplikasi tidak memanggil Avela atau
 // FlowGanic langsung dan tidak menyimpan kunci mitra; semuanya lewat layanan ini.
-const INTEGRASI_URL = (process.env.EXPO_PUBLIC_INTEGRASI_URL || '').replace(/\/+$/, '');
+// Bawaan menunjuk ke VPS supaya Expo Go dan build tanpa .env tetap bisa memakai layar Cocok.
+// Isi EXPO_PUBLIC_INTEGRASI_URL=off untuk mematikan layar Cocok.
+const INTEGRASI_ENV = process.env.EXPO_PUBLIC_INTEGRASI_URL;
+const INTEGRASI_URL = (INTEGRASI_ENV === 'off' ? '' : INTEGRASI_ENV || 'https://104-234-177-109.sslip.io').replace(/\/+$/, '');
 const TIMEOUT_MS = 10000;
 
 export class ApiError extends Error {
