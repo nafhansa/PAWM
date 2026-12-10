@@ -30,6 +30,8 @@ function errorMessage(status, data) {
   if (status === 401) return 'Sesi berakhir, silakan masuk lagi';
   if (status === 403) return 'Kamu tidak punya akses untuk aksi ini';
   if (status === 404) return 'Data tidak ditemukan';
+  // 429 dari rate limit gateway Nginx (10 permintaan/detik, login 5/menit)
+  if (status === 429) return 'Terlalu banyak permintaan. Tunggu sebentar lalu coba lagi.';
   return `Server bermasalah (kode ${status})`;
 }
 
