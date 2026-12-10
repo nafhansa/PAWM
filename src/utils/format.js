@@ -22,8 +22,3 @@ export function categoryLabel(key) {
 export function categoryStyle(key) {
   return CATEGORIES[key] || { label: categoryLabel(key), icon: 'kopi', tint: ['#263F77', '#4076B4'] };
 }
-
-// Gambar dari folder /media/ilustrasi/ dibuat dengan AI, jadi diberi label "Ilustrasi".
-export function isIllustration(url) {
-  return typeof url === 'string' && url.includes('/ilustrasi/');
-}
