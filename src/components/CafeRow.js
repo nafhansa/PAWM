@@ -20,7 +20,7 @@ export default function CafeRow({ cafe, onPress }) {
   return (
     <Pressable style={({ pressed }) => [styles.row, pressed && styles.pressed]} onPress={onPress}>
       <View style={styles.thumb}>
-        <MenuArt image={cafe.image} category="kopi" iconSize={20} label={false} />
+        <MenuArt image={cafe.image} category="kopi" iconSize={20} />
       </View>
       <View style={styles.body}>
         <Text style={styles.name} numberOfLines={1}>{cafe.name}</Text>
