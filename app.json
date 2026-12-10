@@ -2,7 +2,7 @@
   "expo": {
     "name": "Veriqu",
     "slug": "veriqu",
-    "version": "1.1.0",
+    "version": "1.1.1",
     "orientation": "default",
     "scheme": "veriqu",
     "icon": "./assets/icon.png",
@@ -13,7 +13,7 @@
     },
     "android": {
       "package": "id.ac.itb.s18224027.veriqu",
-      "versionCode": 2,
+      "versionCode": 3,
       "adaptiveIcon": {
         "backgroundColor": "#1F3A5F",
         "foregroundImage": "./assets/android-icon-foreground.png",
