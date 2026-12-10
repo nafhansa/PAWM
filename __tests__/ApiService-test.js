@@ -77,9 +77,18 @@ describe('ApiService: rekomendasi (layanan integrasi)', () => {
     expect(r.items[1].reasons).toEqual([]);
   });
 
-  test('tanpa alamat layanan integrasi, aplikasi menolak dengan pesan jelas', async () => {
+  test('tanpa .env, layanan integrasi memakai alamat VPS bawaan', () => {
     jest.isolateModules(() => {
       process.env.EXPO_PUBLIC_INTEGRASI_URL = '';
+      const Bawaan = require('../src/services/ApiService');
+      expect(Bawaan.REKOMENDASI_AKTIF).toBe(true);
+    });
+    process.env.EXPO_PUBLIC_INTEGRASI_URL = 'http://integrasi:8787';
+  });
+
+  test('layanan integrasi dimatikan (off), aplikasi menolak dengan pesan jelas', async () => {
+    jest.isolateModules(() => {
+      process.env.EXPO_PUBLIC_INTEGRASI_URL = 'off';
       const Tanpa = require('../src/services/ApiService');
       expect(Tanpa.REKOMENDASI_AKTIF).toBe(false);
       return expect(Tanpa.getRekomendasi({})).rejects.toThrow('belum diatur');
