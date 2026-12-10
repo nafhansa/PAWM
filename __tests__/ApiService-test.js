@@ -139,6 +139,11 @@ describe('ApiService: akun, favorit, ulasan, galat', () => {
     await expect(Api.getFavorites('T')).rejects.toMatchObject({ status: 401, message: 'Sesi berakhir, silakan masuk lagi' });
   });
 
+  test('429 dari rate limit gateway menghasilkan pesan tunggu sebentar', async () => {
+    fetch.mockReturnValue(ok({ galat: 'Terlalu banyak permintaan.' }, 429));
+    await expect(Api.getProducts()).rejects.toMatchObject({ status: 429, message: 'Terlalu banyak permintaan. Tunggu sebentar lalu coba lagi.' });
+  });
+
   test('400 dengan pesan field dari server memakai pesan field itu', async () => {
     fetch.mockReturnValue(ok({ data: { email: { message: 'Email sudah dipakai' } } }, 400));
     await expect(Api.login('a@b.co', 'x')).rejects.toMatchObject({ status: 400, message: 'Email sudah dipakai' });
