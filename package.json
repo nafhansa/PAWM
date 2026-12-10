@@ -26,7 +26,8 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "lint": "expo lint",
-    "test": "jest"
+    "test": "jest",
+    "demo": "expo start --tunnel ngrok"
   },
   "private": true,
   "devDependencies": {
