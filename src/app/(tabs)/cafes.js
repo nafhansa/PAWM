@@ -107,7 +107,7 @@ export default function Cafes() {
           }
           renderItem={({ item }) => <CafeRow cafe={item} onPress={() => router.push(`/cafe/${item.id}`)} />}
           ListEmptyComponent={
-            <EmptyState icon="kafe" title="Kafe tidak ditemukan" text="Coba nama lain atau pilih Semua area." />
+            <EmptyState icon="kafe" title="Kafe tidak ditemukan" text="Coba nama lain atau pilih kecamatan lain." />
           }
           ListFooterComponent={
             <View style={styles.footer}>
