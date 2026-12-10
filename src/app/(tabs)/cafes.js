@@ -16,12 +16,15 @@ const FACILITY_CHIPS = [
   { key: 'wifi', label: 'WiFi', icon: 'wifi' },
   { key: 'outdoor', label: 'Area luar', icon: 'luar' },
 ];
-const AREAS = [null, 'Coblong', 'Bandung Wetan', 'Sumur Bandung', 'Lengkong', 'Sukajadi', 'Gedebage'];
+// Coblong selalu jadi dasar: tidak ada pilihan "Semua area", dan menekan
+// kecamatan yang sedang aktif mengembalikan daftar ke Coblong.
+const HOME_AREA = 'Coblong';
+const AREAS = ['Coblong', 'Bandung Wetan', 'Sumur Bandung', 'Lengkong', 'Sukajadi', 'Gedebage'];
 
 export default function Cafes() {
   const [search, setSearch] = useState('');
   const [query, setQuery] = useState('');
-  const [area, setArea] = useState('Coblong'); // fokus demo: Kecamatan Coblong
+  const [area, setArea] = useState(HOME_AREA);
   const [facs, setFacs] = useState([]);
   const toggleFac = (k) => setFacs((l) => (l.includes(k) ? l.filter((x) => x !== k) : [...l, k]));
   // Halaman ke-2 dan seterusnya, dicatat bersama filter yang memintanya.
@@ -72,8 +75,8 @@ export default function Cafes() {
       {AREAS.map((a) => {
         const active = area === a;
         return (
-          <Pressable key={a || 'semua'} onPress={() => setArea(a)} style={[styles.chip, active && styles.chipActive]}>
-            <Text style={[styles.chipText, active && styles.chipTextActive]}>{a || 'Semua area'}</Text>
+          <Pressable key={a} onPress={() => setArea(active ? HOME_AREA : a)} style={[styles.chip, active && styles.chipActive]}>
+            <Text style={[styles.chipText, active && styles.chipTextActive]}>{a}</Text>
           </Pressable>
         );
       })}
@@ -87,7 +90,7 @@ export default function Cafes() {
 
   return (
     <View style={styles.container}>
-      <HeaderBar title="Kafe di Bandung" subtitle={first ? `${first.totalItems} kafe tercatat` : 'Direktori kafe'} />
+      <HeaderBar title={`Kafe di ${area}`} subtitle={first ? `${first.totalItems} kafe tercatat` : 'Direktori kafe'} />
       <View style={styles.search}>
         <CustomInput icon="cari" placeholder="Cari nama kafe..." value={search} onChangeText={setSearch} />
       </View>
